@@ -1,0 +1,13 @@
+{
+  "description": "Plain-language calculator for Canadian credit-card points: redemption value, monthly earn caps, and transfer ratios.",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "name": "canada-points-calculator",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "version": "0.1.0"
+}

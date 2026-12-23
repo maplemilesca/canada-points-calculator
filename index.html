@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canada Points Calculator</title>
+<meta name="description" content="A small, free, open-source calculator for Canadian credit-card points: redemption value, monthly earn with caps, and transfer ratios.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f7f5; --card: #ffffff; --text: #1a1a1a; --muted: #5c5c5c;
+    --accent: #b3001b; --border: #ddd8d2; --result-bg: #fdf3f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161616; --card: #212121; --text: #f2f2f2; --muted: #b5b5b5;
+      --accent: #ff6b7a; --border: #3a3a3a; --result-bg: #2b1d1f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1.25rem 1rem 3rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  main { max-width: 44rem; margin: 0 auto; }
+  h1 { font-size: 1.9rem; margin: 0.5rem 0 0.25rem; }
+  h1 .leaf { color: var(--accent); }
+  .tagline { color: var(--muted); margin-top: 0; }
+  section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 0.9rem; padding: 1.1rem 1.25rem 1.25rem; margin: 1rem 0;
+  }
+  h2 { font-size: 1.15rem; margin: 0 0 0.35rem; }
+  .hint { color: var(--muted); font-size: 0.92rem; margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.8rem; }
+  label { display: block; font-size: 0.9rem; font-weight: 600; }
+  input, select {
+    width: 100%; margin-top: 0.3rem; padding: 0.55rem 0.65rem;
+    font-size: 1rem; border: 1px solid var(--border); border-radius: 0.5rem;
+    background: var(--bg); color: var(--text);
+  }
+  input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .result {
+    margin-top: 1rem; padding: 0.8rem 1rem; border-radius: 0.6rem;
+    background: var(--result-bg); font-size: 1.02rem;
+  }
+  .result strong { font-size: 1.25rem; }
+  .error { color: var(--accent); font-weight: 600; }
+  footer { color: var(--muted); font-size: 0.88rem; margin-top: 1.5rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="leaf" aria-hidden="true">🍁</span> Canada Points Calculator</h1>
+  <p class="tagline">Plain-language math for Canadian credit-card points. Free, open source, no sign-up, nothing leaves your browser.</p>
+
+  <section aria-labelledby="value-heading">
+    <h2 id="value-heading">1. Is this redemption worth it?</h2>
+    <p class="hint">Compare the cash price with the points price. Taxes and fees you still pay in cash reduce the value.</p>
+    <div class="grid">
+      <label>Cash price (CAD $)
+        <input id="cash-price" type="number" min="0" step="any" inputmode="decimal" value="500">
+      </label>
+      <label>Taxes &amp; fees still paid (CAD $)
+        <input id="taxes-fees" type="number" min="0" step="any" inputmode="decimal" value="50">
+      </label>
+      <label>Points needed
+        <input id="points-needed" type="number" min="1" step="any" inputmode="decimal" value="25000">
+      </label>
+    </div>
+    <p class="result" id="value-result" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="earn-heading">
+    <h2 id="earn-heading">2. Monthly earn with a bonus cap</h2>
+    <p class="hint">Example shape: 5 points per $1 on eats &amp; drinks on the first $2,500 a month, then 1 per $1. Change the numbers to match your own card — always check your card's official terms.</p>
+    <div class="grid">
+      <label>Bonus-category spend / month (CAD $)
+        <input id="bonus-spend" type="number" min="0" step="any" inputmode="decimal" value="800">
+      </label>
+      <label>Bonus rate (points per $1)
+        <input id="bonus-rate" type="number" min="0" step="any" inputmode="decimal" value="5">
+      </label>
+      <label>Monthly bonus cap (CAD $)
+        <input id="bonus-cap" type="number" min="0" step="any" inputmode="decimal" value="2500">
+      </label>
+      <label>Other spend / month (CAD $)
+        <input id="other-spend" type="number" min="0" step="any" inputmode="decimal" value="1200">
+      </label>
+      <label>Other rate (points per $1)
+        <input id="other-rate" type="number" min="0" step="any" inputmode="decimal" value="1">
+      </label>
+    </div>
+    <p class="result" id="earn-result" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="transfer-heading">
+    <h2 id="transfer-heading">3. Transfer points to a partner</h2>
+    <p class="hint">Preset ratios are examples and can change; some issuer pages are out of date. Confirm the live ratio in your own account first — transfers are normally final. Search for award seats before you transfer.</p>
+    <div class="grid">
+      <label>Points to transfer
+        <input id="transfer-points" type="number" min="0" step="any" inputmode="decimal" value="60000">
+      </label>
+      <label>Partner
+        <select id="transfer-preset"></select>
+      </label>
+      <label>Ratio (partner points per 1 point)
+        <input id="transfer-ratio" type="number" min="0.01" step="any" inputmode="decimal" value="1">
+      </label>
+    </div>
+    <p class="result" id="transfer-result" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="goal-heading">
+    <h2 id="goal-heading">4. How long to reach a goal?</h2>
+    <div class="grid">
+      <label>Goal (points)
+        <input id="goal-points" type="number" min="0" step="any" inputmode="decimal" value="60000">
+      </label>
+      <label>You have now (points)
+        <input id="current-points" type="number" min="0" step="any" inputmode="decimal" value="10000">
+      </label>
+      <label>You earn per month (points)
+        <input id="points-per-month" type="number" min="1" step="any" inputmode="decimal" value="5200">
+      </label>
+    </div>
+    <p class="result" id="goal-result" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p>Early-stage open-source project. Not financial advice. Card terms, earn rates, caps, and transfer ratios change — verify everything against the issuer's and program's official pages before you spend, transfer, or redeem.</p>
+  </footer>
+</main>
+
+<script src="calculator.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.PointsCalc;
+  var fmt = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 0 });
+  var fmt2 = new Intl.NumberFormat("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function num(id) {
+    var v = parseFloat(document.getElementById(id).value);
+    return Number.isFinite(v) ? v : NaN;
+  }
+  function show(id, html) { document.getElementById(id).innerHTML = html; }
+  function fail(id) { show(id, '<span class="error">Enter valid numbers (0 or more).</span>'); }
+
+  function updateValue() {
+    try {
+      var cpp = C.centsPerPoint({
+        cashPrice: num("cash-price"),
+        taxesAndFees: num("taxes-fees"),
+        pointsNeeded: num("points-needed"),
+      });
+      show("value-result",
+        "<strong>" + fmt2.format(cpp) + "¢ per point</strong><br>" + C.verdictFor(cpp));
+    } catch (e) { fail("value-result"); }
+  }
+
+  function updateEarn() {
+    try {
+      var r = C.monthlyEarn({
+        bonusSpend: num("bonus-spend"),
+        bonusRate: num("bonus-rate"),
+        bonusCap: num("bonus-cap"),
+        otherSpend: num("other-spend"),
+        otherRate: num("other-rate"),
+      });
+      var capNote = r.spendAfterCap > 0
+        ? " You are $" + fmt.format(r.spendAfterCap) + " over the bonus cap, so that part earns the base rate."
+        : " You are under the bonus cap.";
+      show("earn-result",
+        "<strong>" + fmt.format(r.totalPoints) + " points / month</strong> (" +
+        fmt.format(r.totalPoints * 12) + " / year)<br>" +
+        fmt.format(r.bonusPoints) + " from the bonus category, " +
+        fmt.format(r.afterCapPoints) + " after the cap, " +
+        fmt.format(r.otherPoints) + " from other spend." + capNote);
+    } catch (e) { fail("earn-result"); }
+  }
+
+  var presetSelect = document.getElementById("transfer-preset");
+  C.TRANSFER_PRESETS.forEach(function (p) {
+    var opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.ratio === null ? p.label : p.label + " (" + p.ratio + " : 1)";
+    presetSelect.appendChild(opt);
+  });
+  presetSelect.addEventListener("change", function () {
+    var preset = C.TRANSFER_PRESETS.find(function (p) { return p.id === presetSelect.value; });
+    if (preset && preset.ratio !== null) {
+      document.getElementById("transfer-ratio").value = preset.ratio;
+    }
+    updateTransfer();
+  });
+
+  function updateTransfer() {
+    try {
+      var r = C.transferPoints({
+        points: num("transfer-points"),
+        ratio: num("transfer-ratio"),
+      });
+      show("transfer-result",
+        "<strong>" + fmt.format(r.partnerPoints) + " partner points</strong><br>" +
+        "from " + fmt.format(r.sourcePoints) + " points at " + r.ratio + " : 1. " +
+        "Confirm the live ratio and award availability before transferring.");
+    } catch (e) { fail("transfer-result"); }
+  }
+
+  function updateGoal() {
+    try {
+      var r = C.monthsToGoal({
+        goalPoints: num("goal-points"),
+        currentPoints: num("current-points"),
+        pointsPerMonth: num("points-per-month"),
+      });
+      show("goal-result", r.remainingPoints === 0
+        ? "<strong>Goal reached.</strong>"
+        : "<strong>About " + r.wholeMonths + " month" + (r.wholeMonths === 1 ? "" : "s") + "</strong><br>" +
+          fmt.format(r.remainingPoints) + " points to go at your current pace.");
+    } catch (e) { fail("goal-result"); }
+  }
+
+  [
+    ["cash-price", updateValue], ["taxes-fees", updateValue], ["points-needed", updateValue],
+    ["bonus-spend", updateEarn], ["bonus-rate", updateEarn], ["bonus-cap", updateEarn],
+    ["other-spend", updateEarn], ["other-rate", updateEarn],
+    ["transfer-points", updateTransfer], ["transfer-ratio", updateTransfer],
+    ["goal-points", updateGoal], ["current-points", updateGoal], ["points-per-month", updateGoal],
+  ].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("input", pair[1]);
+  });
+
+  updateValue(); updateEarn(); updateTransfer(); updateGoal();
+})();
+</script>
+</body>
+</html>
